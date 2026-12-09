@@ -9,13 +9,13 @@
 
 | Dato | venv + pip | uv |
 |---|---|---|
-| Sistema operativo | [ ] | [ ] |
-| Versión de Python | [ ] | [ ] |
-| pandas · numpy · scikit-learn | [ ] | [ ] |
-| matplotlib · seaborn · pillow | [ ] | [ ] |
-| pytest · pytest-cov · pytest-bdd | [ ] | [ ] |
+| Sistema operativo | Linux 7.3.8 | Linux 7.3.8 |
+| Versión de Python | 3.14.10 | 3.12.16 |
+| pandas · numpy · scikit-learn | 3.1.2 · 2.5.5 · 1.9.1 | 3.1.2 · 2.5.5 · 1.9.1 |
+| matplotlib · seaborn · pillow | 3.11.2 · 0.13.2 · 13.0.0 | 3.11.2 · 0.13.2 · 13.0.0 |
+| pytest · pytest-cov · pytest-bdd | 9.2.0 · 7.1.0 · 9.0.1 | 9.2.0 · 7.1.0 · 9.0.1 |
 
-Versiones en Colab: `[...]`. ¿Coinciden con las locales? ¿Por qué importa? `[tu respuesta]`
+Versiones del cuaderno de la Parte A: pandas 2.3.3, numpy 2.5.3 y scikit-learn 1.9.1. Las del proyecto son distintas en pandas y numpy. Importa que coincidan porque una versión nueva puede cambiar un resultado o romper el código. Por eso guardo las versiones exactas.
 
 ## 2. Parte A · Prototipo del cuaderno
 
@@ -60,18 +60,26 @@ Versiones usadas en el cuaderno: Python 3.12.16, numpy 2.5.3, pandas 2.3.3, matp
 
 ## 3. Parte B · Entornos aislados
 
-![B1](capturas/B1_...png) ![B2](capturas/B2_...png) ![B3](capturas/B3_...png) ![B4](capturas/B4_...png) ![B5](capturas/B5_...png)
+![B1](capturas/B1_venv_falla.png) ![B2 instalación](capturas/B2_venv_instalacion.png) ![B2 resultado](capturas/B2_venv_ok.png) ![B3](capturas/B3_uv_falla.png) ![B4](capturas/B4_uv_ok.png) ![B5](capturas/B5_interprete.png)
 
-Qué falló y cómo lo corregí (pip y uv): `[...]`
+**Qué falló y cómo lo corregí**
+
+1. Con `venv` instalé `requirements.txt` y el script de verificación dijo que faltaba `seaborn`. El proyecto la usa pero nadie la había declarado. La instalé con pip, la añadí a `requirements.txt` y el script dijo Entorno correcto.
+
+2. Con `uv` pasó lo mismo, porque `pyproject.toml` tampoco la declaraba. Lo arreglé con `uv add seaborn`. Así `uv` cambia el fichero y el `uv.lock` solo, sin que yo toque nada a mano.
+
+3. Si la hubiera instalado solo con pip y no la hubiera apuntado, a mí me funcionaría y a un compañero le fallaría. Por eso hay que declararla en los dos sitios.
 
 | Aspecto | venv + pip | uv |
 |---|---|---|
-| Comandos para crear el entorno e instalar | [ ] | [ ] |
-| Fichero de dependencias | [ ] | [ ] |
-| Fichero de versiones exactas («lock») | [ ] | [ ] |
-| Comando para añadir una librería | [ ] | [ ] |
-| Tiempo de instalación desde cero (s) | [ ] | [ ] |
-| Ventajas e inconvenientes que he notado | [ ] | [ ] |
+| Comandos para crear el entorno e instalar | `python3 -m venv venv`, activarlo y `pip install -r requirements.txt` | `uv sync` |
+| Fichero de dependencias | `requirements.txt` | `pyproject.toml` |
+| Fichero de versiones exactas, el lock | `requirements.lock.txt`, con 45 líneas | `uv.lock` |
+| Comando para añadir una librería | `pip install seaborn` y apuntarla a mano | `uv add seaborn` |
+| Tiempo de instalación desde cero, sin caché | 50,9 s | 10,2 s |
+| Ventajas e inconvenientes que he notado | Es lo de siempre y lo entiende todo el mundo. Hay que activar el entorno y apuntar las librerías a mano, y es más lento. | Es mucho más rápido y apunta las librerías solo. Con la caché tardó 0,3 s. Es una herramienta que hay que instalar aparte. |
+
+El `requirements.txt` dice lo que necesita el proyecto, con versiones mínimas. El `requirements.lock.txt` dice lo que tengo instalado exactamente, para poder repetirlo igual en otro ordenador.
 
 ## 4. Parte C · Depuración
 
