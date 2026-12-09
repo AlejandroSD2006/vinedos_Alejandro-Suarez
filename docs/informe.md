@@ -85,26 +85,50 @@ El `requirements.txt` dice lo que necesita el proyecto, con versiones mínimas. 
 
 ### 4.1 Errores sembrados
 
-| Nº | Mensaje / síntoma | Tipo | Archivo:línea | Causa | Corrección | Commit |
+| Nº | Mensaje o síntoma | Tipo | Archivo:línea | Causa | Corrección | Commit |
 |---|---|---|---|---|---|---|
-| 1 | [ ] | [ ] | [ ] | [ ] | [ ] | `[hash]` |
-| … | | | | | | |
+| 1 | `SyntaxError: expected ':'` | Sintaxis | `datos/repositorio.py:52` | Faltaban los dos puntos al final de la línea que define `filtrar_por_parcela` | Añadir los dos puntos | `66f434a` |
+| 2 | `ValueError: time data "2024-01-01" doesn't match format "%d/%m/%Y"` | Dato o formato | `datos/repositorio.py:49` | El código esperaba fechas como día/mes/año y el fichero las trae como año-mes-día | Cambiar el formato a `%Y-%m-%d` | `1ac448e` |
+| 3 | `KeyError: ['conductividad'] not in index` | Nombre | `config.py:140` | En la lista de columnas se llamaba `conductividad` y en el fichero es `conductividad_ds_m` | Poner el nombre correcto | `f5ddc5f` |
+| 4 | `ValueError: inconsistent numbers of samples: [1614, 2000]` | Lógica | `preprocesado.py:97` | `preparar_matriz` quitaba los nulos de `X` pero no de `y`, y quedaban con distinto número de filas | Quitar los nulos de las dos a la vez | `a203610` |
 
-**El error «engañoso»** (el traceback no señalaba la causa): ¿cuál fue y cómo lo localicé con la pila de llamadas? `[...]`
+**El error engañoso.** Fue el número 4. El mensaje sale en `train_test_split`, dentro de `dividir_y_escalar`, y parece que falla ahí. Pero allí solo se nota el problema. Subiendo por la pila de llamadas hasta `preparar_matriz` y mirando `X.shape` y `y.shape` en la consola de depuración vi 1614 filas en `X` y 2000 en `y`. Ahí estaba la causa, dos funciones antes de donde avisaba el error.
+
+Después de arreglar estos cuatro el programa termina y guarda los resultados, con un R² de 0,8062. Pero que no falle no significa que esté bien. Quedan dos errores escondidos, el filtro de rangos y el escalador, que se ven en la Parte E con las pruebas.
 
 ![C1](capturas/C1_...png) ![C2](capturas/C2_...png) ![C3](capturas/C3_...png)
 
 ### 4.2 Depurador avanzado
 
-| Ejercicio | Técnica usada | Condición o configuración | Qué observé (respuestas) | Captura |
+| Ejercicio | Técnica usada | Condición o configuración | Qué observé | Captura |
 |---|---|---|---|---|
-| 1 · iteración | Expression / Hit Count | `[i == 50]` · `[== ?]` | `acumulado` = [ ] · lectura [ ] · primera `i` con `acumulado > 1000`: [ ] | C4, C5 |
-| 1 · paso a paso | Step Into/Out | — | Marcos de la pila en `_redondear`: [ ] · Set Value: total final [ ] | C4 |
-| 2 · valor en dict/lista | Expression | `[...]` | Primera lectura de P03 con humedad < 16: [ ] · error: [ ] | C6 |
-| 3 · longitud/estado | Expression / Hit Count | `[...]` | Hit Count para la 2.ª llamada: [ ] · error: [ ] | C7 |
-| 4 · excepciones | Raised Exceptions · Logpoint | `[...]` | Ids de las filas rotas: [ ] | C8 |
+| 1 · iteración | Expression y Hit Count | `i == 50` y Hit Count `== 51` | Con `i == 50` el `acumulado` vale 818,75 y la lectura es la 50, de la parcela P03 con humedad 19,0. La primera parada de `acumulado > 1000` es en `i = 61` con 1006,25. Al poner `acumulado` a 0 en `i == 50` el total final baja de 1887,5 a 1068,75 | C4, C5 |
+| 1 · paso a paso | Step Into y Step Out | Sin condición | Dentro de `_redondear` veo 6 marcos: `_redondear`, `calcular_deficit`, `litros_acumulados`, `ejercicio_1`, `main` y el módulo | C4 |
+| 2 · valor en dict o lista | Expression | `lectura["parcela_id"] == "P03" and lectura["humedad_pct"] < 16` | La primera lectura de P03 con humedad menor de 16 es la de id 56, con 15,5. El error es que todas las parcelas compartían un mismo diccionario | C6 |
+| 3 · longitud o estado | Expression y Hit Count | `i == 0 and len(ventana_actual) > 0` y Hit Count `== 26` | Se detiene en la segunda llamada, con `ventana_actual` ya con 5 valores. El Hit Count para la primera lectura de la segunda llamada es 26, porque la primera llamada visita 25. El error es el argumento mutable por defecto | C7 |
+| 4 · excepciones | Raised Exceptions y Logpoint | Logpoint `Procesando fila {fila["id"]} · humedad={fila["humedad_pct"]}` | Las filas rotas tienen id 37, 63 y 88. Falla con `could not convert string to float` y en la primera `i` y el id valen 37 | C8 |
 
-Reflexión: ¿cuándo uso un punto de parada condicional, un Hit Count y un logpoint? `[...]` ¿Qué tienen en común los errores de los ejercicios 2 y 3 (objetos compartidos)? `[...]`
+Respuestas a las preguntas del ejercicio:
+
+1. En el ejercicio 1 el Hit Count correcto es 51 y no 50, porque `i` empieza en 0 y la visita 51 es la iteración `i == 50`.
+
+2. En el ejercicio 2 la parada por `parcela not in resumen` salta 6 veces, con las lecturas de id 0 a 5, una por cada parcela nueva. En la segunda parada `resumen["P01"] is resumen["P02"]` da `True`, o sea que son el mismo diccionario. La condición `len(datos["alertas"]) >= 3` para primero en la lectura 24, de la parcela P01, con las alertas 0, 10 y 23. No es normal, porque esas alertas son de P01, P05 y P06 y no solo de P01, ya que todas comparten la lista.
+
+3. En el ejercicio 3 el valor por defecto de un parámetro lo crea Python una sola vez, cuando define la función. Por eso la lista seguía viva en la segunda llamada, con los 5 valores sobrantes de la primera. Lo arreglé con `None` y creando la lista dentro de la función.
+
+4. En el ejercicio 4 un logpoint se diferencia de un `print` en que no hay que tocar el código ni acordarse de borrarlo después, y el programa no se para.
+
+Los tres errores de los ejercicios 2, 3 y 4 están corregidos en los commits `08156b6`, `cc2ba70` y `4761945`, y las cuatro comprobaciones muestran ✅.
+
+**Reflexión**
+
+1. Un punto de parada condicional me sirve cuando solo me interesa un caso concreto, por ejemplo una parcela o un valor raro. El Hit Count me sirve cuando sé el número de vuelta en que pasa algo. El logpoint me sirve para ver valores sin parar, sobre todo en un bucle largo.
+
+2. Para el bucle de 10.000 vueltas que falla en la 7.342 pondría un punto de parada con la condición `i == 7342`, o un Hit Count de 7343, y así llego directo sin pulsar F10 miles de veces. Si no conozco la vuelta, activo Raised Exceptions y para solo cuando falla.
+
+3. Los errores de los ejercicios 2 y 3 tienen en común que un objeto se comparte sin querer. En uno es un diccionario que usan todas las parcelas y en el otro una lista que se crea una vez y vive entre llamadas. El resultado es que se arrastran datos de un sitio a otro.
+
+4. Con `justMyCode` en `false` el depurador entra también en el código de las librerías, y me interesaría si el fallo parece venir de pandas. El inconveniente es que la pila se llena de pasos ajenos y cuesta más orientarse.
 
 ![C4](capturas/C4_...png) ![C5](capturas/C5_...png) ![C6](capturas/C6_...png) ![C7](capturas/C7_...png) ![C8](capturas/C8_...png)
 
