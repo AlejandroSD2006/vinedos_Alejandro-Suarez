@@ -29,10 +29,10 @@ Ejecuté el cuaderno en mi ordenador con Visual Studio Code en lugar de Colab. U
 
 | Entorno | Núcleos | GPU | `n_jobs=1` (s) | `n_jobs=-1` (s) |
 |---|---|---|---|---|
-| Local · CPU | 16 | no | 1,50 | 0,41 |
+| Local · CPU | 16 | no | 1,51 | 0,44 |
 | Colab · GPU | sin probar | sin probar | sin probar | sin probar |
 
-Versiones usadas en el cuaderno: Python 3.12.16, numpy 2.5.5, pandas 3.1.2, matplotlib 3.11.2, seaborn 0.13.2 y scikit-learn 1.9.1. Importa que coincidan con las de otro ordenador porque una versión distinta puede cambiar resultados o romper el código.
+Versiones usadas en el cuaderno: Python 3.12.16, numpy 2.5.3, pandas 2.3.3, matplotlib 3.11.2, seaborn 0.13.2 y scikit-learn 1.9.1. Importa que coincidan con las de otro ordenador porque una versión distinta puede cambiar resultados o romper el código.
 
 ![A1](capturas/A1_entorno.png) ![A2](capturas/A2_resultados.png)
 
@@ -40,7 +40,7 @@ Versiones usadas en el cuaderno: Python 3.12.16, numpy 2.5.5, pandas 3.1.2, matp
 
 1. Con scikit-learn la GPU no ayuda, porque sus modelos se calculan en la CPU. No he podido probar una GPU porque mi equipo no tiene, pero el cuaderno lo detecta y avisa de que solo hay CPU.
 
-2. Usar más núcleos sí ayuda. Con `n_jobs=-1` el bosque pasó de 1,50 a 0,41 segundos. No tarda 16 veces menos porque repartir el trabajo también cuesta tiempo. En Colab hay pocos núcleos, así que allí la mejora sería menor.
+2. Usar más núcleos sí ayuda. Con `n_jobs=-1` el bosque pasó de 1,51 a 0,44 segundos. No tarda 16 veces menos porque repartir el trabajo también cuesta tiempo. En Colab hay pocos núcleos, así que allí la mejora sería menor.
 
 3. Ridge rinde mucho peor que el bosque, con un R² de 0,133 frente a 0,831. Ridge solo traza líneas rectas y la humedad no se relaciona así con el índice. Sube hasta unos 27 puntos de humedad y luego baja. Por eso la correlación lineal entre humedad y índice sale 0,00. El bosque sí capta esa curva y la humedad es su variable más importante con un 0,67.
 
