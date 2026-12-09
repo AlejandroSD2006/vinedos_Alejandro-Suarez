@@ -60,7 +60,7 @@ Versiones usadas en el cuaderno: Python 3.12.16, numpy 2.5.3, pandas 2.3.3, matp
 
 ## 3. Parte B · Entornos aislados
 
-![B1](capturas/B1_venv_falla.png) ![B2](capturas/B2_venv_ok.png) ![B3](capturas/B3_uv_falla.png) ![B4](capturas/B4_uv_ok.png) ![B5](capturas/B5_interprete.png)
+![B1](capturas/B1_venv_falla.png) ![B2 instalación](capturas/B2_venv_instalacion.png) ![B2 resultado](capturas/B2_venv_ok.png) ![B3](capturas/B3_uv_falla.png) ![B4](capturas/B4_uv_ok.png) ![B5](capturas/B5_interprete.png)
 
 **Qué falló y cómo lo corregí**
 
