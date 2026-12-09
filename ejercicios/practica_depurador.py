@@ -110,7 +110,12 @@ def convertir_lecturas(filas: list[dict]) -> tuple[list[dict], list[int]]:
     validas: list[dict] = []
     rechazadas: list[int] = []
     for i, fila in enumerate(filas):
-        humedad = a_float(fila["humedad_pct"])
+        try:
+            humedad = a_float(fila["humedad_pct"])
+        except ValueError:
+            # Fila rota: se guarda su id y se sigue con las demas
+            rechazadas.append(fila["id"])
+            continue
         validas.append({**fila, "humedad_pct": humedad})
     return validas, rechazadas
 
