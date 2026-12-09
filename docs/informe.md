@@ -34,7 +34,7 @@ Ejecuté el cuaderno en mi ordenador con Visual Studio Code en lugar de Colab. U
 
 Versiones usadas en el cuaderno: Python 3.12.16, numpy 2.5.3, pandas 2.3.3, matplotlib 3.11.2, seaborn 0.13.2 y scikit-learn 1.9.1. Importa que coincidan con las de otro ordenador porque una versión distinta puede cambiar resultados o romper el código.
 
-![A1](capturas/A1_entorno.png) ![A2](capturas/A2_resultados.png)
+![A1](capturas/A1_entorno.png) ![A2 resultados](capturas/A2_resultados.png) ![A2 tiempos](capturas/A2_tiempos.png)
 
 **Conclusiones**
 
