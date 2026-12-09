@@ -39,9 +39,10 @@ def filtrar_valores_imposibles(df: pd.DataFrame, rangos: dict | None = None) -> 
 def preparar_matriz(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     # TODO: añade el docstring (estilo Google: resumen, Args, Returns, Raises)
     columnas = COLUMNAS_NUMERICAS + COLUMNAS_CATEGORICAS
-    X = df[columnas].dropna()
-    X = pd.get_dummies(X, columns=COLUMNAS_CATEGORICAS, dtype=float)
-    y = df[OBJETIVO]
+    # Se quitan los nulos de X y de y a la vez, para que conserven las mismas filas
+    completo = df[columnas + [OBJETIVO]].dropna()
+    X = pd.get_dummies(completo[columnas], columns=COLUMNAS_CATEGORICAS, dtype=float)
+    y = completo[OBJETIVO]
     return X, y
 
 
